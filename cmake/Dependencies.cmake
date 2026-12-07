@@ -2,8 +2,6 @@ include_guard(GLOBAL)
 include(FetchContent)
 include("${CMAKE_CURRENT_LIST_DIR}/ImGuiNotify.cmake")
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 # Standalone demo only. Library consumers supply their own Dear ImGui.
 FetchContent_Declare(imgui
     URL https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v1.93.0-docking
