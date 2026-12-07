@@ -1,7 +1,7 @@
 #pragma once
 
 #include "imgui.h"
-#include "../../include/IconsFontAwesome6.h"
+#include "IconsFontAwesome6.h"
 #include "../assets/fa-solid-900.h"
 
 inline void LoadNotificationFonts(ImFontAtlas& fonts)

@@ -16,6 +16,7 @@ CAMetalLayer* layer = nil;
 id<MTLCommandQueue> queue = nil;
 id<MTLCommandBuffer> commandBuffer = nil;
 id<CAMetalDrawable> drawable = nil;
+id<MTLTexture> dummyTexture = nil;
 MTLRenderPassDescriptor* pass = nil;
 }
 
@@ -49,9 +50,10 @@ bool Renderer::Init(SDL_Window* target)
     MTLTextureDescriptor* descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:
         layer.pixelFormat width:1 height:1 mipmapped:NO];
     descriptor.usage = MTLTextureUsageRenderTarget;
-    pass.colorAttachments[0].texture = [device newTextureWithDescriptor:descriptor];
-    if (!pass.colorAttachments[0].texture)
+    dummyTexture = [device newTextureWithDescriptor:descriptor];
+    if (!dummyTexture)
         return SDL_SetError("Metal render target creation failed");
+    pass.colorAttachments[0].texture = dummyTexture;
     return ImGui_ImplMetal_Init(device) && ImGui_ImplSDL3_InitForMetal(window);
 }
 
@@ -72,11 +74,19 @@ bool Renderer::Render(ImDrawData* data)
         return false;
     commandBuffer = [queue commandBuffer];
     if (!commandBuffer)
+    {
+        drawable = nil;
         throw std::runtime_error("Metal command buffer creation failed");
+    }
     pass.colorAttachments[0].texture = drawable.texture;
     id<MTLRenderCommandEncoder> encoder = [commandBuffer renderCommandEncoderWithDescriptor:pass];
     if (!encoder)
+    {
+        pass.colorAttachments[0].texture = dummyTexture;
+        drawable = nil;
+        commandBuffer = nil;
         throw std::runtime_error("Metal render encoder creation failed");
+    }
     ImGui_ImplMetal_RenderDrawData(data, commandBuffer, encoder);
     [encoder endEncoding];
     return true;
@@ -88,6 +98,7 @@ void Renderer::Present()
         return;
     [commandBuffer presentDrawable:drawable];
     [commandBuffer commit];
+    pass.colorAttachments[0].texture = dummyTexture;
     drawable = nil;
     commandBuffer = nil;
 }
@@ -103,6 +114,7 @@ void Renderer::Shutdown()
     if (ImGui::GetIO().BackendRendererUserData)
         ImGui_ImplMetal_Shutdown();
     pass = nil;
+    dummyTexture = nil;
     commandBuffer = nil;
     drawable = nil;
     queue = nil;

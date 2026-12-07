@@ -361,7 +361,7 @@ bool Renderer::Init(SDL_Window* window)
     init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
     init_info.Allocator = g_Allocator;
     init_info.CheckVkResultFn = check_vk_result;
-    return ImGui_ImplVulkan_Init(&init_info) && ImGui_ImplSDL3_InitForVulkan(window);
+    return ImGui_ImplSDL3_InitForVulkan(window) && ImGui_ImplVulkan_Init(&init_info);
 }
 
 void Renderer::NewFrame()

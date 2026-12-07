@@ -17,7 +17,9 @@ int main(int, char**)
         return 1;
     }
 
-    const float scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
+    float scale = SDL_GetDisplayContentScale(SDL_GetPrimaryDisplay());
+    if (scale <= 0.0f)
+        scale = 1.0f;
     SDL_Window* window = SDL_CreateWindow("ImGuiNotify", int(1000 * scale), int(700 * scale),
         SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | Renderer::WindowFlags());
     if (!window)

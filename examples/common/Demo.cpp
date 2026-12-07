@@ -89,7 +89,8 @@ void ApplyTheme()
 void DrawControls()
 {
     static bool showDemoWindow = true;
-    ImGui::ShowDemoWindow(&showDemoWindow);
+    if (showDemoWindow)
+        ImGui::ShowDemoWindow(&showDemoWindow);
 
     ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Once, ImVec2(0.5f, 0.5f));
     ImGui::SetNextWindowSize({550, 550}, ImGuiCond_Once);
