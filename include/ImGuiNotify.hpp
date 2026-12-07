@@ -5,8 +5,7 @@
  * Based on imgui-notify by patrickcjk
  * https://github.com/patrickcjk/imgui-notify
  *
- * @version 0.0.3 by TyomaVader
- * @date 07.07.2024
+ * @version 0.1.0 by TyomaVader
  */
 
 #ifndef IMGUI_NOTIFY
@@ -15,9 +14,12 @@
 #pragma once
 
 #include <vector>			// Vector for storing notifications list
-#include <string>
 #include <chrono>			// For the notifications timed dissmiss
 #include <functional>		// For storing the code, which executest on the button click in the notification
+#include <cstdarg>			// For va_list formatting helpers
+#include <cstdint>			// For fixed-width integer types
+#include <cstdio>			// For snprintf / vsnprintf
+#include <cstring>			// For strlen
 
 #include "imgui.h"
 #include "imgui_internal.h"
@@ -490,8 +492,6 @@ namespace ImGui
      */
     inline void RenderNotifications()
     {
-        const ImVec2 mainWindowSize = GetMainViewport()->Size;
-
         float height = 0.f;
 
         for (size_t i = 0; i < notifications.size(); ++i)
@@ -548,7 +548,8 @@ namespace ImGui
                 SetNextWindowPos(ImVec2(monitor.WorkPos.x + monitor.WorkSize.x - NOTIFY_PADDING_X, monitor.WorkPos.y + monitor.WorkSize.y - NOTIFY_PADDING_Y - height), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
             #else
                 // Set notification window position to bottom right corner of the main window, considering the main window size and location in relation to the display
-                ImVec2 mainWindowPos = GetMainViewport()->Pos;
+                const ImVec2 mainWindowPos = GetMainViewport()->Pos;
+                const ImVec2 mainWindowSize = GetMainViewport()->Size;
                 SetNextWindowPos(ImVec2(mainWindowPos.x + mainWindowSize.x - NOTIFY_PADDING_X, mainWindowPos.y + mainWindowSize.y - NOTIFY_PADDING_Y - height), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
             #endif
 
@@ -565,7 +566,7 @@ namespace ImGui
 
             // Here we render the toast content
             {
-                PushTextWrapPos(mainWindowSize.x / 3.f); // We want to support multi-line text, this will wrap the text after 1/3 of the screen width
+                PushTextWrapPos(GetContentRegionAvail().x); // We want to support multi-line text, so we wrap after reaching the end of the notification window
 
                 bool wasTitleRendered = false;
 
