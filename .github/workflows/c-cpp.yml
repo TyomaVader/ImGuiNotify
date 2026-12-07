@@ -2,10 +2,14 @@ name: Build
 
 on:
   push:
-    branches: ['**']
+    branches: ["Dev"]
   pull_request:
     branches: ["Dev"]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
