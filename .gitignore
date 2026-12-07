@@ -3,5 +3,3 @@ imgui.ini
 .vscode
 .cache/clangd/
 build
-test
-fa_solid_900.h
