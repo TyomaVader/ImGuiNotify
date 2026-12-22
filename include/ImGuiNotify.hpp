@@ -521,7 +521,7 @@ namespace ImGui
 
             // Window rendering
             ImVec4 textColor = currentToast->getColor();
-            textColor.w = opacity;
+            textColor.w *= opacity;
 
             // Generate new unique name for this toast
             char windowName[50];
