@@ -2,6 +2,9 @@
 
 ## WIP
 
+### Fixed
+- `ImGuiToast::getColor()` now returns RGBA components in [0, 1] instead of [0, 255]. Toast fades now preserve the icon's alpha ([#21](https://github.com/TyomaVader/ImGuiNotify/issues/21)).
+
 ### Changed
 - Switched to compressed fonts ([#14](https://github.com/TyomaVader/ImGuiNotify/pull/14))
 Thanks to [OlegSirenko](https://github.com/OlegSirenko)
