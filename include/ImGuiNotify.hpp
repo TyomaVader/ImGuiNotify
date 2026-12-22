@@ -258,24 +258,24 @@ public:
     /**
      * @brief Get the color of the toast notification based on its type.
      *
-     * @return ImVec4 The color of the toast notification.
+     * @return ImVec4 The toast color with RGBA components in [0, 1].
      */
     inline ImVec4 getColor()
     {
         switch (this->type)
         {
         case ImGuiToastType::None:
-            return {255, 255, 255, 255}; // White
+            return {1.0f, 1.0f, 1.0f, 1.0f}; // White
         case ImGuiToastType::Success:
-            return {0, 255, 0, 255}; // Green
+            return {0.0f, 1.0f, 0.0f, 1.0f}; // Green
         case ImGuiToastType::Warning:
-            return {255, 255, 0, 255}; // Yellow
+            return {1.0f, 1.0f, 0.0f, 1.0f}; // Yellow
         case ImGuiToastType::Error:
-            return {255, 0, 0, 255}; // Error
+            return {1.0f, 0.0f, 0.0f, 1.0f}; // Red
         case ImGuiToastType::Info:
-            return {0, 157, 255, 255}; // Blue
+            return {0.0f, 157.0f / 255.0f, 1.0f, 1.0f}; // Blue
         default:
-            return {255, 255, 255, 255}; // White
+            return {1.0f, 1.0f, 1.0f, 1.0f}; // White
         }
     }
 
