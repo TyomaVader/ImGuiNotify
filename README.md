@@ -153,6 +153,16 @@ add_subdirectory(path/to/ImGuiNotify)
 target_link_libraries(my_app PRIVATE ImGuiNotify::ImGuiNotify)
 ```
 
+## Run the tests
+
+Tests are off by default. To fetch doctest and run the tests, use a separate build directory.
+
+```sh
+cmake -S . -B build/tests-headless -DBUILD_TESTING=ON -DIMGUI_NOTIFY_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/tests-headless --config Release
+ctest --test-dir build/tests-headless -C Release --output-on-failure
+```
+
 ## License
 
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/TyomaVader/ImGuiNotify/blob/Dev/LICENSE)
