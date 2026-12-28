@@ -514,9 +514,8 @@ namespace ImGui
 
             // Get icon, title and other data
             const char* icon = currentToast->getIcon();
-            const char* title = currentToast->getTitle();
+            const char* title = currentToast->getDefaultTitle();
             const char* content = currentToast->getContent();
-            const char* defaultTitle = currentToast->getDefaultTitle();
             const float opacity = currentToast->getFadePercent(); // Get opacity based of the current phase
 
             // Window rendering
@@ -544,12 +543,15 @@ namespace ImGui
                 ImGuiPlatformIO& platformIO = GetPlatformIO();
                 ImGuiPlatformMonitor& monitor = platformIO.Monitors[mainMonitorId];
 
+                const float maxTextWidth = monitor.WorkSize.x / 3.f;
+
                 // Set notification window position to bottom right corner of the monitor
                 SetNextWindowPos(ImVec2(monitor.WorkPos.x + monitor.WorkSize.x - NOTIFY_PADDING_X, monitor.WorkPos.y + monitor.WorkSize.y - NOTIFY_PADDING_Y - height), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
             #else
                 // Set notification window position to bottom right corner of the main window, considering the main window size and location in relation to the display
                 const ImVec2 mainWindowPos = GetMainViewport()->Pos;
                 const ImVec2 mainWindowSize = GetMainViewport()->Size;
+                const float maxTextWidth = mainWindowSize.x / 3.f;
                 SetNextWindowPos(ImVec2(mainWindowPos.x + mainWindowSize.x - NOTIFY_PADDING_X, mainWindowPos.y + mainWindowSize.y - NOTIFY_PADDING_Y - height), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
             #endif
 
@@ -559,6 +561,19 @@ namespace ImGui
                 currentToast->setWindowFlags(NOTIFY_DEFAULT_TOAST_FLAGS | ImGuiWindowFlags_NoInputs);
             }
 
+            // Measure before Begin so wrapping and the dismiss button never depend on last frame's width.
+            const ImGuiStyle& style = GetStyle();
+            const bool hasHeader = icon || title;
+            const float iconWidth = icon ? CalcTextSize(icon).x + style.ItemSpacing.x : 0.f;
+            const float dismissWidth = NOTIFY_USE_DISMISS_BUTTON ? CalcTextSize(ICON_FA_XMARK).x + 2.f * style.FramePadding.x : 0.f;
+            const float dismissSpace = dismissWidth + (NOTIFY_USE_DISMISS_BUTTON && hasHeader ? style.ItemSpacing.x : 0.f);
+            const float titleWidth = title ? CalcTextSize(title).x : 0.f;
+            const float headerWidth = iconWidth + ImMin(titleWidth, maxTextWidth) + dismissSpace;
+            float width = ImMax(headerWidth, ImMin(CalcTextSize(content).x, maxTextWidth));
+            if (currentToast->getOnButtonPress())
+                width = ImMax(width, CalcTextSize(currentToast->getButtonLabel(), nullptr, true).x + 2.f * style.FramePadding.x);
+
+            SetNextWindowSize(ImVec2(ImCeil(width + 2.f * style.WindowPadding.x), 0.f));
             Begin(windowName, nullptr, currentToast->getWindowFlags());
 
             // Render over all other windows
@@ -566,55 +581,23 @@ namespace ImGui
 
             // Here we render the toast content
             {
-                PushTextWrapPos(GetContentRegionAvail().x); // We want to support multi-line text, so we wrap after reaching the end of the notification window
-
-                bool wasTitleRendered = false;
-
-                // If an icon is set
-                if (!NOTIFY_NULL_OR_EMPTY(icon))
-                {
-                    //Text(icon); // Render icon text
+                if (icon)
                     TextColored(textColor, "%s", icon);
-                    wasTitleRendered = true;
+
+                if (title)
+                {
+                    if (icon)
+                        SameLine();
+                    PushTextWrapPos(style.WindowPadding.x + width - dismissSpace);
+                    Text("%s", title);
+                    PopTextWrapPos();
                 }
 
-                // If a title is set
-                if (!NOTIFY_NULL_OR_EMPTY(title))
-                {
-                    // If a title and an icon is set, we want to render on same line
-                    if (!NOTIFY_NULL_OR_EMPTY(icon))
-                        SameLine();
-
-                    Text("%s", title); // Render title text
-                    wasTitleRendered = true;
-                } else if (!NOTIFY_NULL_OR_EMPTY(defaultTitle))
-                {
-                    if (!NOTIFY_NULL_OR_EMPTY(icon))
-                        SameLine();
-
-                    Text("%s", defaultTitle); // Render default title text (ImGuiToastType_Success -> "Success", etc...)
-                    wasTitleRendered = true;
-                }
-
-                // If a dismiss button is enabled
                 if (NOTIFY_USE_DISMISS_BUTTON)
                 {
-                    // If a title or content is set, we want to render the button on the same line
-                    if (wasTitleRendered || !NOTIFY_NULL_OR_EMPTY(content))
-                    {
+                    if (hasHeader)
                         SameLine();
-                    }
-
-                    // Render the dismiss button on the top right corner
-                    // NEEDS TO BE REWORKED
-                    float scale = 0.8f;
-
-                    if (CalcTextSize(content).x > GetContentRegionAvail().x)
-                    {
-                        scale = 0.8f;
-                    }
-
-                    SetCursorPosX(GetCursorPosX() + (GetWindowSize().x - GetCursorPosX()) * scale);
+                    SetCursorPosX(style.WindowPadding.x + width - dismissWidth);
 
                     // If the button is pressed, we want to remove the notification
                     if (Button(ICON_FA_XMARK))
@@ -624,7 +607,7 @@ namespace ImGui
                 }
 
                 // In case ANYTHING was rendered in the top, we want to add a small padding so the text (or icon) looks centered vertically
-                if (wasTitleRendered && !NOTIFY_NULL_OR_EMPTY(content))
+                if (hasHeader && !NOTIFY_NULL_OR_EMPTY(content))
                 {
                     SetCursorPosY(GetCursorPosY() + 5.f); // Must be a better way to do this!!!!
                 }
@@ -632,14 +615,14 @@ namespace ImGui
                 // If a content is set
                 if (!NOTIFY_NULL_OR_EMPTY(content))
                 {
-                    if (wasTitleRendered)
+                    if (hasHeader)
                     {
                         #if NOTIFY_USE_SEPARATOR
                             Separator();
                         #endif
                     }
 
-                    Text("%s", content); // Render content text
+                    TextWrapped("%s", content);
                 }
 
                 // If a button is set
@@ -651,8 +634,6 @@ namespace ImGui
                         currentToast->getOnButtonPress()();
                     }
                 }
-
-                PopTextWrapPos();
             }
 
             // Save height for next toasts
