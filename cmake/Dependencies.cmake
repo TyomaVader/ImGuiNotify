@@ -2,7 +2,7 @@ include_guard(GLOBAL)
 include(FetchContent)
 include("${CMAKE_CURRENT_LIST_DIR}/ImGuiNotify.cmake")
 
-# Standalone demo only. Library consumers supply their own Dear ImGui.
+# The demo and tests share Dear ImGui. Library consumers supply their own.
 FetchContent_Declare(imgui
     URL https://codeload.github.com/ocornut/imgui/tar.gz/refs/tags/v1.93.0-docking
     URL_HASH SHA256=746c265540bd3aa109570f29492ef4d8f5b421dd9fd0049c35ca35f21496f1a5
